@@ -31,3 +31,26 @@
 @media(max-width:700px){.admin-page-head{display:block}.admin-page-head .app-button{margin-top:20px}.admin-toolbar{display:block}.admin-toolbar input,.admin-toolbar select{max-width:none;width:100%;margin-bottom:9px}.admin-alert{align-items:start}.admin-alert p{line-height:1.5}.split-form{grid-template-columns:1fr}}
 
 /* Product rail is shared with the landing page and authenticated dashboards. */
+
+/* TeslaBroker dynamic hero and future video slots */
+.tb-hero { position:relative; overflow:hidden; }
+.tb-hero-copy-rotator { position:relative; min-height:230px; }
+.tb-hero-copy-slide { position:absolute; inset:0; opacity:0; transform:translateY(12px); transition:opacity .28s ease, transform .28s cubic-bezier(.23,1,.32,1); pointer-events:none; }
+.tb-hero-copy-slide.is-active { opacity:1; transform:translateY(0); pointer-events:auto; }
+.tb-hero-art { min-height:530px; border-radius:32px; overflow:hidden; background:#101010; }
+.tb-hero-slide { position:absolute; inset:0; opacity:0; transform:scale(1.035); transition:opacity .7s ease, transform 1.1s cubic-bezier(.77,0,.175,1); }
+.tb-hero-slide.is-active { opacity:1; transform:scale(1); }
+.tb-hero-slide::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,rgba(16,16,16,.95) 0%,rgba(16,16,16,.45) 36%,rgba(16,16,16,.05) 75%); }
+.tb-hero-slide .hero-image { width:100%; height:100%; object-fit:cover; display:block; }
+.tb-hero-caption { position:absolute; left:28px; bottom:28px; z-index:2; display:grid; gap:6px; max-width:300px; padding:15px 17px; color:#f6f3ee; background:rgba(16,16,16,.72); border:1px solid rgba(246,243,238,.15); border-radius:16px; backdrop-filter:blur(12px); }
+.tb-hero-caption span { color:#ff5264; font-size:.7rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+.tb-hero-dots { position:absolute; right:28px; bottom:33px; z-index:3; display:flex; gap:8px; }
+.tb-hero-dots button { width:9px; height:9px; padding:0; border:0; border-radius:50%; background:rgba(246,243,238,.5); cursor:pointer; }
+.tb-hero-dots button.is-active { background:#e51d35; transform:scale(1.25); }
+.tb-video-slot { margin:24px 0 28px; padding:30px 34px; border:1px solid rgba(229,29,53,.2); border-radius:24px; background:linear-gradient(135deg,#fff8f5 0%,#f6f3ee 65%,#fbe3e6 100%); }
+.tb-video-slot h2 { margin:5px 0 8px; }
+.tb-video-slot p { max-width:640px; color:#5d5a57; }
+.tb-video-mark { display:inline-flex; margin-top:16px; padding:8px 12px; color:#e51d35; background:rgba(229,29,53,.09); border-radius:999px; font-size:.7rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+.tb-video-slot-dashboard { margin:0 0 24px; }
+@media (max-width:720px) { .tb-hero-copy-rotator{min-height:290px}.tb-hero-art{min-height:360px;border-radius:22px}.tb-video-slot{padding:24px 20px} }
+@media (prefers-reduced-motion:reduce) { .tb-hero-copy-slide,.tb-hero-slide{transition:none} }
