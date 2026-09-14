@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 const firebaseConfig = { apiKey: "AIzaSyAgxhdhb2DXtcfsq6EfTyme8ulavl9bB0I", authDomain: "tsxx-1f467.firebaseapp.com", projectId: "tsxx-1f467", storageBucket: "tsxx-1f467.firebasestorage.app", messagingSenderId: "1060122942563", appId: "1:1060122942563:web:003d111db56333d545ac56", measurementId: "G-6KERNYV6MT" };
 const GOD_ADMIN_UID = "pJHXvt6VTYVFRlAgxAcZugD3QyG2";
@@ -44,10 +44,6 @@ async function bootstrapGodAdmin(user) {
     uid: GOD_ADMIN_UID, email: GOD_ADMIN_EMAIL, role: 'god_admin', active: true,
     permissions: ['*'], firstName: 'God', lastName: 'Admin',
     createdAt: serverTimestamp(), updatedAt: serverTimestamp()
-  }, { merge: true });
-  await setDoc(doc(db, 'users', GOD_ADMIN_UID), {
-    uid: GOD_ADMIN_UID, email: GOD_ADMIN_EMAIL, role: 'god_admin', status: 'active',
-    kycStatus: 'approved', updatedAt: serverTimestamp()
   }, { merge: true });
   return true;
 }
@@ -93,9 +89,18 @@ if (registerForm) {
 }
 
 if (location.pathname.endsWith('/admin.html') || location.pathname === '/admin.html') {
-  onAuthStateChanged(auth, (user) => {
-    const allowed = user && user.uid === GOD_ADMIN_UID && user.email?.toLowerCase() === GOD_ADMIN_EMAIL;
-    if (!allowed) window.location.replace('Login.html');
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) { window.location.replace('Login.html'); return; }
+    try {
+      const adminSnapshot = await getDoc(doc(db, 'admins', user.uid));
+      const admin = adminSnapshot.exists() ? adminSnapshot.data() : null;
+      const allowed = admin?.active === true && (admin.uid === user.uid || adminSnapshot.id === user.uid);
+      if (!allowed) window.location.replace('Login.html');
+      else document.querySelectorAll('[data-admin-identity]').forEach((element) => { element.textContent = admin.displayName || `${admin.firstName || ''} ${admin.lastName || ''}`.trim() || admin.email || user.email; });
+    } catch (error) {
+      console.error('Admin Firestore identity check failed:', error);
+      window.location.replace('Login.html');
+    }
   });
 }
 

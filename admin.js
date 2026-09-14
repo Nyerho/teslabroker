@@ -6,7 +6,7 @@ const $$ = (selector) => [...document.querySelectorAll(selector)];
 const esc = (value) => String(value ?? '').replace(/[&<>'"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;' }[c]));
 const money = (value) => Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const empty = (columns, text = 'No records in Firestore.') => `<tr><td colspan="${columns}" class="empty-cell">${text}</td></tr>`;
-const state = { users: [], investments: [], deposits: [], withdrawals: [], audit: [], plans: [] };
+const state = { admins: [], users: [], investments: [], deposits: [], withdrawals: [], audit: [], plans: [] };
 
 function toast(title, text) {
   const node = document.createElement('div'); node.className = 'toast-message';
@@ -53,6 +53,8 @@ function renderRows() {
   $('#stat-users')?.replaceChildren(document.createTextNode(String(state.users.length)));
   $('#stat-pending')?.replaceChildren(document.createTextNode(String(pending.length).padStart(2, '0')));
   $('#stat-balance')?.replaceChildren(document.createTextNode(`$${money(state.users.reduce((sum, user) => sum + Number(user.balance || 0), 0))}`));
+  const currentAdmin = state.admins.find((admin) => admin.uid === auth.currentUser?.uid || admin.id === auth.currentUser?.uid);
+  document.querySelectorAll('[data-admin-identity]').forEach((element) => { element.textContent = currentAdmin?.displayName || `${currentAdmin?.firstName || ''} ${currentAdmin?.lastName || ''}`.trim() || currentAdmin?.email || auth.currentUser?.email || 'Administrator'; });
   const queue = $('#overview-queue');
   if (queue) queue.innerHTML = pending.length ? pending.slice(0, 8).map((item) => `<div class="admin-list-row"><span class="quick-icon">${item.method ? '↓' : '◈'}</span><div><strong>${esc(item.type || item.plan || item.method || 'Approval request')}</strong><small>${esc(userName(item.userId || item.user || item.uid))} · $${money(item.amount)}</small></div><span class="status status-pending">Pending</span></div>`).join('') : '<p class="empty-cell">No pending approvals in Firestore.</p>';
   const auditRows = state.audit.slice(0, 4);
