@@ -1,5 +1,5 @@
 // Configure your new brand here
-const NEW_BRAND_NAME = "TeslaBroker";
+const NEW_BRAND_NAME = "Tesla";
 const BRAND_EMAIL = "support@teslabroker.com";
 const BRAND_BASE_URL = "/"; // use relative login/register on same domain
 const NEW_LOGO_URL = "./logo.svg";
@@ -15,6 +15,7 @@ function replaceTextNodes(node, from, to) {
 document.addEventListener("DOMContentLoaded", () => {
   // Replace visible text branding across page
   replaceTextNodes(document.body, "Tesla Volt Trades", NEW_BRAND_NAME);
+  replaceTextNodes(document.body, "TeslaBroker", NEW_BRAND_NAME);
 
   // Update title and meta
   document.title = document.title.replaceAll("Tesla Volt Trades", NEW_BRAND_NAME);
