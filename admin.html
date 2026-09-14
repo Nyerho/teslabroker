@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Admin | NEW_BRAND</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Optional: you may keep or add Bootstrap via CDN -->
+  <link rel="stylesheet" href="styles.css">
+  <script src="brand.js"></script>
+</head>
+<body>
+  <header class="bg-brand" style="padding: 12px;">
+    <h1>Admin Dashboard</h1>
+  </header>
+
+  <main style="padding: 16px;">
+    <!-- Users CRUD -->
+    <section id="users-section">
+      <h2 class="text-brand">Users</h2>
+      <form id="create-user-form">
+        <input type="text" id="user-name" placeholder="Name" required>
+        <input type="email" id="user-email" placeholder="Email" required>
+        <input type="password" id="user-password" placeholder="Password" required>
+        <button type="submit" class="btn btn-primary">Create User</button>
+      </form>
+
+      <table border="1" width="100%" style="margin-top: 12px;">
+        <thead>
+          <tr>
+            <th>User ID</th><th>Name</th><th>Email</th><th>Role</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="users-table-body"></tbody>
+      </table>
+    </section>
+
+    <hr>
+
+    <!-- Account controls -->
+    <section id="accounts-section">
+      <h2 class="text-brand">Account Controls</h2>
+      <form id="account-update-form">
+        <input type="text" id="account-user-id" placeholder="User ID" required>
+        <input type="number" step="0.01" id="account-amount" placeholder="Amount" required>
+        <select id="account-action" required>
+          <option value="add_profit">Add Profit</option>
+          <option value="update_balance">Update Balance</option>
+          <option value="subtract_withdrawal">Subtract Withdrawal</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Apply</button>
+      </form>
+    </section>
+
+    <hr>
+
+    <!-- Deposits approvals -->
+    <section id="deposits-section">
+      <h2 class="text-brand">Deposits</h2>
+      <table border="1" width="100%">
+        <thead>
+          <tr>
+            <th>Txn ID</th><th>User</th><th>Amount</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="deposits-table-body"></tbody>
+      </table>
+    </section>
+
+    <hr>
+
+    <!-- Withdrawals approvals -->
+    <section id="withdrawals-section">
+      <h2 class="text-brand">Withdrawals</h2>
+      <table border="1" width="100%">
+        <thead>
+          <tr>
+            <th>Txn ID</th><th>User</th><th>Amount</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="withdrawals-table-body"></tbody>
+      </table>
+    </section>
+
+    <hr>
+
+    <!-- Global History -->
+    <section id="history-section">
+      <h2 class="text-brand">Global History</h2>
+      <ul id="history-list"></ul>
+    </section>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>
