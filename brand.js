@@ -1,6 +1,6 @@
 // Configure your new brand here
-const NEW_BRAND_NAME = "novabroker";
-const BRAND_EMAIL = "support@novabroker.com";
+const NEW_BRAND_NAME = "TeslaBroker";
+const BRAND_EMAIL = "support@teslabroker.com";
 const BRAND_BASE_URL = "/"; // use relative login/register on same domain
 const NEW_LOGO_URL = "./logo.svg";
 
