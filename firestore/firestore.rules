@@ -6,6 +6,7 @@ service cloud.firestore {
     function adminDoc() { return /databases/$(database)/documents/admins/$(request.auth.uid); }
     function isActiveAdmin() { return signedIn() && exists(adminDoc()) && get(adminDoc()).data.active == true; }
     function owns(uid) { return signedIn() && request.auth.uid == uid; }
+    function ownsRecord() { return signedIn() && (resource.data.userId == request.auth.uid || resource.data.uid == request.auth.uid); }
     match /admins/{adminId} {
       allow read: if isActiveAdmin() || isGodAdmin();
       allow create: if isGodAdmin() && adminId == request.auth.uid && request.resource.data.role == 'god_admin' && request.resource.data.active == true;
@@ -19,6 +20,11 @@ service cloud.firestore {
       allow delete: if isGodAdmin();
     }
     match /auditLogs/{logId} { allow read: if isActiveAdmin(); allow create: if isActiveAdmin(); allow update, delete: if false; }
-    match /{collection}/{docId} { allow read: if isActiveAdmin(); allow create, update, delete: if isGodAdmin(); }
+    match /{collection}/{docId} {
+      allow read: if isActiveAdmin() || ownsRecord();
+      allow create: if isGodAdmin() || (signedIn() && request.resource.data.userId == request.auth.uid);
+      allow update: if isGodAdmin() || ownsRecord();
+      allow delete: if isGodAdmin();
+    }
   }
 }

@@ -1,9 +1,113 @@
-const seed={users:[{id:'usr_001',name:'Tesla Investor',email:'investor@teslabroker.com',balance:18420,role:'User',kyc:'Verified',status:'Active'},{id:'usr_002',name:'Maya Okafor',email:'maya@example.com',balance:8240,role:'User',kyc:'Pending',status:'Active'},{id:'usr_003',name:'Daniel Ross',email:'daniel@example.com',balance:12600,role:'User',kyc:'Verified',status:'Active'},{id:'usr_004',name:'Aisha Bello',email:'aisha@example.com',balance:3400,role:'Manager',kyc:'Verified',status:'Suspended'}],investments:[{id:'inv_01',user:'Maya Okafor',plan:'Electric Future Fund',amount:2500,date:'14 Sep 2026',status:'Pending'},{id:'inv_02',user:'Daniel Ross',plan:'Digital Growth Plan',amount:5000,date:'13 Sep 2026',status:'Pending'}],deposits:[{id:'dep_01',user:'Maya Okafor',method:'Bank transfer',amount:3200,status:'Pending'},{id:'dep_02',user:'Daniel Ross',method:'BTC',amount:5000,status:'Pending'}],withdrawals:[{id:'wd_01',user:'Tesla Investor',amount:1200,status:'Pending'},{id:'wd_02',user:'Aisha Bello',amount:800,status:'Pending'}],audit:[{time:'14 Sep · 11:58',admin:'Super Admin',action:'Signed in',target:'Control center',result:'Success'},{time:'14 Sep · 10:42',admin:'Super Admin',action:'Reviewed KYC',target:'usr_002',result:'Pending'}]};
-let state=JSON.parse(localStorage.getItem('teslabroker-admin-state')||'null')||seed;const save=()=>localStorage.setItem('teslabroker-admin-state',JSON.stringify(state));const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];const esc=s=>String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
-function toast(title,message){const n=document.createElement('div');n.className='toast-message';n.innerHTML=`<strong>${esc(title)}</strong><span>${esc(message)}</span>`;document.body.appendChild(n);setTimeout(()=>n.remove(),3500)}function log(action,target,result='Success'){state.audit.unshift({time:'Just now',admin:'Super Admin',action,target,result});state.audit=state.audit.slice(0,30);save()}
-function fillUserSelects(){['#balance-user','#trade-user'].forEach(sel=>{const el=$(sel);if(!el)return;el.innerHTML=state.users.map(u=>`<option value="${u.id}">${esc(u.name)} · ${esc(u.email)}</option>`).join('')})}
-function renderUsers(){const q=($('#user-search')?.value||'').toLowerCase(),filter=$('#user-filter')?.value||'all';const list=state.users.filter(u=>(!q||`${u.name} ${u.email} ${u.id}`.toLowerCase().includes(q))&&(filter==='all'||filter==='verified'&&u.kyc==='Verified'||filter==='pending'&&u.kyc==='Pending'||filter==='suspended'&&u.status==='Suspended'));const body=$('#users-admin-body');if(!body)return;body.innerHTML=list.map(u=>`<tr><td><div class="table-user"><span class="avatar avatar-small">${esc(u.name.split(' ').map(x=>x[0]).slice(0,2).join(''))}</span><div><strong>${esc(u.name)}</strong><small>${esc(u.id)}</small></div></div></td><td>${esc(u.email)}</td><td>$${Number(u.balance).toLocaleString(undefined,{minimumFractionDigits:2})}</td><td><span class="status ${u.kyc==='Verified'?'status-live':u.kyc==='Pending'?'status-pending':'status-danger'}">${esc(u.kyc)}</span></td><td>${esc(u.role)}</td><td><div class="row-actions"><button data-user-action="edit" data-id="${u.id}">Edit</button><button data-user-action="password" data-id="${u.id}">Password</button><button data-user-action="suspend" data-id="${u.id}">${u.status==='Suspended'?'Restore':'Suspend'}</button><button class="danger-action" data-user-action="delete" data-id="${u.id}">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="6" class="empty-cell">No users match this filter.</td></tr>';}
-function renderRows(){const q=$('#overview-queue');if(q)q.innerHTML=[...state.deposits.filter(x=>x.status==='Pending').map(x=>`<div class="admin-list-row"><span class="quick-icon">↓</span><div><strong>Deposit from ${esc(x.user)}</strong><small>$${x.amount.toLocaleString()} · ${esc(x.method)}</small></div><span class="status status-pending">Pending</span></div>`),...state.withdrawals.filter(x=>x.status==='Pending').map(x=>`<div class="admin-list-row"><span class="quick-icon">↑</span><div><strong>Withdrawal from ${esc(x.user)}</strong><small>$${x.amount.toLocaleString()}</small></div><span class="status status-pending">Pending</span></div>`)].join('')||'<p class="empty-cell">Approval queue is clear.</p>';const audit=$('#overview-audit');if(audit)audit.innerHTML=state.audit.slice(0,4).map(x=>`<div class="admin-list-row"><span class="audit-dot"></span><div><strong>${esc(x.action)}</strong><small>${esc(x.target)} · ${esc(x.time)}</small></div><span class="status status-live">${esc(x.result)}</span></div>`).join('');const inv=$('#investments-admin-body');if(inv)inv.innerHTML=state.investments.map(x=>`<tr><td>${esc(x.user)}</td><td>${esc(x.plan)}</td><td>$${x.amount.toLocaleString()}</td><td>${esc(x.date)}</td><td><span class="status ${x.status==='Pending'?'status-pending':'status-live'}">${esc(x.status)}</span></td><td>${x.status==='Pending'?`<div class="row-actions"><button data-approve="investment" data-id="${x.id}">Approve</button><button class="danger-action" data-reject="investment" data-id="${x.id}">Reject</button></div>`:'—'}</td></tr>`).join('');const deps=$('#deposits-admin-body');if(deps)deps.innerHTML=state.deposits.map(x=>`<tr><td>${esc(x.user)}</td><td>${esc(x.method)}</td><td>$${x.amount.toLocaleString()}</td><td><span class="status ${x.status==='Pending'?'status-pending':x.status==='Approved'?'status-live':'status-danger'}">${x.status}</span></td><td>${x.status==='Pending'?`<div class="row-actions"><button data-approve="deposit" data-id="${x.id}">Approve</button><button class="danger-action" data-reject="deposit" data-id="${x.id}">Reject</button></div>`:'—'}</td></tr>`).join('');const wds=$('#withdrawals-admin-body');if(wds)wds.innerHTML=state.withdrawals.map(x=>`<tr><td>${esc(x.user)}</td><td>$${x.amount.toLocaleString()}</td><td><span class="status ${x.status==='Pending'?'status-pending':x.status==='Approved'?'status-live':'status-danger'}">${x.status}</span></td><td>${x.status==='Pending'?`<div class="row-actions"><button data-approve="withdrawal" data-id="${x.id}">Approve</button><button class="danger-action" data-reject="withdrawal" data-id="${x.id}">Reject</button></div>`:'—'}</td></tr>`).join('');const aud=$('#audit-admin-body');if(aud)aud.innerHTML=state.audit.map(x=>`<tr><td>${esc(x.time)}</td><td>${esc(x.admin)}</td><td>${esc(x.action)}</td><td>${esc(x.target)}</td><td><span class="status status-live">${esc(x.result)}</span></td></tr>`).join('');$('#stat-users')?.replaceChildren(document.createTextNode(state.users.length));$('#stat-pending')?.replaceChildren(document.createTextNode(String([...state.deposits,...state.withdrawals,...state.investments].filter(x=>x.status==='Pending').length).padStart(2,'0')));}
-function openUser(user){$('#user-modal')?.classList.add('is-open');$('#user-modal-title').textContent=user?'Edit user':'Create user';$('#edit-user-id').value=user?.id||'';$('#form-user-name').value=user?.name||'';$('#form-user-email').value=user?.email||'';$('#form-user-role').value=user?.role||'User';$('#form-user-password').value='';$('#form-user-kyc').value=user?.kyc||'Verified'}function closeModal(){$('#user-modal')?.classList.remove('is-open')}
-function refresh(){renderUsers();renderRows();fillUserSelects()}
-document.addEventListener('DOMContentLoaded',()=>{refresh();$$('[data-admin-tab]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const tab=a.dataset.adminTab;$$('.admin-tab').forEach(x=>x.classList.remove('active'));$(`#tab-${tab}`)?.classList.add('active');$$('[data-admin-tab]').forEach(x=>x.classList.toggle('active',x===a));history.replaceState(null,'',`#${tab}`)}));$$('[data-open-user]').forEach(b=>b.addEventListener('click',()=>openUser()));$('[data-close-modal]')?.addEventListener('click',closeModal);$('#user-modal')?.addEventListener('click',e=>{if(e.target.id==='user-modal')closeModal()});$('#user-search')?.addEventListener('input',renderUsers);$('#user-filter')?.addEventListener('change',renderUsers);$('[data-dismiss-alert]')?.addEventListener('click',e=>e.currentTarget.closest('.admin-alert').remove());$('[data-sidebar-toggle]')?.addEventListener('click',()=>$('#sidebar')?.classList.toggle('is-open'));$('#user-form')?.addEventListener('submit',e=>{e.preventDefault();const id=$('#edit-user-id').value;const data={name:$('#form-user-name').value.trim(),email:$('#form-user-email').value.trim(),role:$('#form-user-role').value,kyc:$('#form-user-kyc').value,status:'Active'};if(id){Object.assign(state.users.find(u=>u.id===id),data);log('Edited user profile',id)}else{data.id=`usr_${String(Date.now()).slice(-6)}`;data.balance=0;state.users.unshift(data);log('Created user',data.id)}save();refresh();closeModal();toast('User saved','The account profile has been updated.')});$('#balance-form')?.addEventListener('submit',e=>{e.preventDefault();const u=state.users.find(x=>x.id===$('#balance-user').value),amount=Number($('#balance-amount').value),action=$('#balance-action').value;if(!u||!amount)return;u.balance+=['credit','profit'].includes(action)?amount:-amount;log(`Ledger ${action}`,u.id);save();refresh();e.target.reset();toast('Ledger updated',`${u.name} balance changed by $${amount.toLocaleString()}.`)});$('#trade-form')?.addEventListener('submit',e=>{e.preventDefault();const u=state.users.find(x=>x.id===$('#trade-user').value);if(!u)return;log('Recorded manual trade',`${u.id} · ${$('#trade-side').value} ${$('#trade-instrument').value}`);e.target.reset();toast('Trade recorded','The manual trade was added to the audit log.')});document.body.addEventListener('click',e=>{const b=e.target.closest('[data-user-action]');if(b){const u=state.users.find(x=>x.id===b.dataset.id);if(b.dataset.userAction==='edit')openUser(u);if(b.dataset.userAction==='password')toast('Password control ready',`Reset flow opened for ${u.name}.`);if(b.dataset.userAction==='suspend'){u.status=u.status==='Suspended'?'Active':'Suspended';log(u.status==='Suspended'?'Suspended user':'Restored user',u.id);save();refresh();toast('Account status changed',`${u.name} is now ${u.status.toLowerCase()}.`)}if(b.dataset.userAction==='delete'&&confirm(`Delete ${u.name}? This will remove the user from this admin workspace.`)){state.users=state.users.filter(x=>x.id!==u.id);log('Deleted user',u.id);save();refresh();toast('User deleted','The profile was removed.')}}const approve=e.target.closest('[data-approve]'),reject=e.target.closest('[data-reject]');if(approve||reject){const b=approve||reject,type=b.dataset[approve?'approve':'reject'],collection=type==='investment'?'investments':type==='deposit'?'deposits':'withdrawals',item=state[collection].find(x=>x.id===b.dataset.id);item.status=approve?'Approved':'Rejected';log(`${approve?'Approved':'Rejected'} ${type}`,item.id);save();refresh();toast(item.status,`${type} ${item.id} was ${item.status.toLowerCase()}.`)}const demo=e.target.closest('[data-demo-admin]');if(demo)toast(demo.dataset.demoAdmin,'This admin action is ready for Firebase/Firestore persistence.')});});
+import { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+import { auth, db } from './firebase-client.js';
+
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
+const esc = (value) => String(value ?? '').replace(/[&<>'"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;' }[c]));
+const money = (value) => Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const empty = (columns, text = 'No records in Firestore.') => `<tr><td colspan="${columns}" class="empty-cell">${text}</td></tr>`;
+const state = { users: [], investments: [], deposits: [], withdrawals: [], audit: [], plans: [] };
+
+function toast(title, text) {
+  const node = document.createElement('div'); node.className = 'toast-message';
+  node.innerHTML = `<strong>${esc(title)}</strong><span>${esc(text)}</span>`;
+  document.body.appendChild(node); setTimeout(() => node.remove(), 3500);
+}
+
+function userName(idOrName) {
+  const user = state.users.find((item) => item.id === idOrName || item.uid === idOrName || item.email === idOrName);
+  return user?.name || user?.displayName || user?.username || user?.email || idOrName || 'Unknown user';
+}
+
+function statusClass(status) {
+  const value = String(status || '').toLowerCase();
+  return value.includes('pending') ? 'status-pending' : value.includes('reject') || value.includes('suspend') ? 'status-danger' : 'status-live';
+}
+
+function renderUsers() {
+  const query = ($('#user-search')?.value || '').toLowerCase();
+  const filter = $('#user-filter')?.value || 'all';
+  const users = state.users.filter((user) => {
+    const haystack = `${user.name || ''} ${user.email || ''} ${user.id}`.toLowerCase();
+    const kyc = String(user.kycStatus || user.kyc || '').toLowerCase();
+    const status = String(user.status || '').toLowerCase();
+    return (!query || haystack.includes(query)) && (filter === 'all' || (filter === 'verified' && kyc === 'approved' || kyc === 'verified') || (filter === 'pending' && kyc === 'pending') || (filter === 'suspended' && status === 'suspended'));
+  });
+  const body = $('#users-admin-body'); if (!body) return;
+  body.innerHTML = users.length ? users.map((user) => {
+    const name = user.name || user.displayName || user.username || user.email || user.uid || user.id;
+    const initials = name.split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase();
+    const kyc = user.kycStatus || user.kyc || 'pending';
+    const status = user.status || 'active';
+    return `<tr><td><div class="table-user"><span class="avatar avatar-small">${esc(initials)}</span><div><strong>${esc(name)}</strong><small>${esc(user.uid || user.id)}</small></div></div></td><td>${esc(user.email)}</td><td>$${money(user.balance)}</td><td><span class="status ${statusClass(kyc)}">${esc(kyc)}</span></td><td>${esc(user.role || 'user')}</td><td><div class="row-actions"><button data-user-action="edit" data-id="${esc(user.id)}">Edit</button><button data-user-action="suspend" data-id="${esc(user.id)}">${String(status).toLowerCase() === 'suspended' ? 'Restore' : 'Suspend'}</button><button class="danger-action" data-user-action="delete" data-id="${esc(user.id)}">Delete</button></div></td></tr>`;
+  }).join('') : empty(6, 'No registered users in Firestore.');
+}
+
+function renderPlans() {
+  const grid = $('#plans-admin-grid'); if (!grid) return;
+  grid.innerHTML = state.plans.length ? state.plans.map((plan, index) => `<div class=\"plan-card\"><span class=\"plan-index\">${String(index + 1).padStart(2, '0')}</span><h3>${esc(plan.name || plan.title || plan.id)}</h3><p>${esc(plan.description || '')}</p><div class=\"plan-meta\"><span>Active investors</span><strong>${Number(plan.activeInvestors || 0)}</strong></div></div>`).join('') : '<p class=\"empty-cell\">No investment plans in Firestore.</p>';
+}
+
+function renderRows() {
+  const pending = [...state.investments, ...state.deposits, ...state.withdrawals].filter((item) => String(item.status || '').toLowerCase() === 'pending');
+  $('#stat-users')?.replaceChildren(document.createTextNode(String(state.users.length)));
+  $('#stat-pending')?.replaceChildren(document.createTextNode(String(pending.length).padStart(2, '0')));
+  $('#stat-balance')?.replaceChildren(document.createTextNode(`$${money(state.users.reduce((sum, user) => sum + Number(user.balance || 0), 0))}`));
+  const queue = $('#overview-queue');
+  if (queue) queue.innerHTML = pending.length ? pending.slice(0, 8).map((item) => `<div class="admin-list-row"><span class="quick-icon">${item.method ? '↓' : '◈'}</span><div><strong>${esc(item.type || item.plan || item.method || 'Approval request')}</strong><small>${esc(userName(item.userId || item.user || item.uid))} · $${money(item.amount)}</small></div><span class="status status-pending">Pending</span></div>`).join('') : '<p class="empty-cell">No pending approvals in Firestore.</p>';
+  const auditRows = state.audit.slice(0, 4);
+  const overviewAudit = $('#overview-audit');
+  if (overviewAudit) overviewAudit.innerHTML = auditRows.length ? auditRows.map((item) => `<div class="admin-list-row"><span class="audit-dot"></span><div><strong>${esc(item.action || 'Admin event')}</strong><small>${esc(item.target || item.targetId || '')} · ${esc(item.result || 'Recorded')}</small></div><span class="status ${statusClass(item.result)}">${esc(item.result || 'Recorded')}</span></div>`).join('') : '<p class="empty-cell">No audit events in Firestore.</p>';
+  const investments = $('#investments-admin-body');
+  if (investments) investments.innerHTML = state.investments.length ? state.investments.map((item) => `<tr><td>${esc(userName(item.userId || item.user))}</td><td>${esc(item.plan || item.name || item.type)}</td><td>$${money(item.amount)}</td><td>${esc(item.date || item.createdAt?.toDate?.().toLocaleDateString?.() || '')}</td><td><span class="status ${statusClass(item.status)}">${esc(item.status || 'unknown')}</span></td><td>${String(item.status).toLowerCase() === 'pending' ? `<div class="row-actions"><button data-approve="investment" data-id="${esc(item.id)}">Approve</button><button class="danger-action" data-reject="investment" data-id="${esc(item.id)}">Reject</button></div>` : '—'}</td></tr>`).join('') : empty(6);
+  const deposits = $('#deposits-admin-body');
+  if (deposits) deposits.innerHTML = state.deposits.length ? state.deposits.map((item) => `<tr><td>${esc(userName(item.userId || item.user))}</td><td>${esc(item.method || item.type)}</td><td>$${money(item.amount)}</td><td><span class="status ${statusClass(item.status)}">${esc(item.status || 'unknown')}</span></td><td>${String(item.status).toLowerCase() === 'pending' ? `<div class="row-actions"><button data-approve="deposit" data-id="${esc(item.id)}">Approve</button><button class="danger-action" data-reject="deposit" data-id="${esc(item.id)}">Reject</button></div>` : '—'}</td></tr>`).join('') : empty(5);
+  const withdrawals = $('#withdrawals-admin-body');
+  if (withdrawals) withdrawals.innerHTML = state.withdrawals.length ? state.withdrawals.map((item) => `<tr><td>${esc(userName(item.userId || item.user))}</td><td>$${money(item.amount)}</td><td><span class="status ${statusClass(item.status)}">${esc(item.status || 'unknown')}</span></td><td>${String(item.status).toLowerCase() === 'pending' ? `<div class="row-actions"><button data-approve="withdrawal" data-id="${esc(item.id)}">Approve</button><button class="danger-action" data-reject="withdrawal" data-id="${esc(item.id)}">Reject</button></div>` : '—'}</td></tr>`).join('') : empty(4);
+  const audit = $('#audit-admin-body');
+  if (audit) audit.innerHTML = state.audit.length ? state.audit.map((item) => `<tr><td>${esc(item.time || item.createdAt?.toDate?.().toLocaleString?.() || '')}</td><td>${esc(item.admin || item.actorEmail || item.actorId || '')}</td><td>${esc(item.action)}</td><td>${esc(item.target || item.targetId || '')}</td><td><span class="status ${statusClass(item.result)}">${esc(item.result || 'Recorded')}</span></td></tr>`).join('') : empty(5, 'No audit events in Firestore.');
+}
+
+async function readCollection(name) {
+  const snapshot = await getDocs(collection(db, name));
+  return snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+}
+
+async function loadFirestoreData() {
+  const names = Object.keys(state);
+  const results = await Promise.all(names.map(async (name) => {
+    try { return [name, await readCollection(name === 'audit' ? 'auditLogs' : name)]; }
+    catch (error) { console.warn(`Unable to read ${name}:`, error.code || error.message); return [name, []]; }
+  }));
+  results.forEach(([name, records]) => { state[name] = records; });
+  renderUsers(); renderPlans(); renderRows(); fillUserSelects();
+}
+
+function fillUserSelects() {
+  ['#balance-user', '#trade-user'].forEach((selector) => {
+    const element = $(selector); if (!element) return;
+    element.innerHTML = state.users.length ? state.users.map((user) => `<option value="${esc(user.id)}">${esc(userName(user.id))} · ${esc(user.email || user.uid)}</option>`).join('') : '<option value="">No registered users</option>';
+  });
+}
+
+async function writeAudit(action, target, result = 'Success') {
+  try { await addDoc(collection(db, 'auditLogs'), { actorId: auth.currentUser?.uid || '', actorEmail: auth.currentUser?.email || '', action, target, result, createdAt: serverTimestamp() }); } catch (error) { console.warn('Audit write failed:', error.code || error.message); }
+}
+
+function openUser(user) {
+  $('#user-modal')?.classList.add('is-open'); $('#user-modal-title').textContent = user ? 'Edit user' : 'Create user';
+  $('#edit-user-id').value = user?.id || ''; $('#form-user-name').value = user?.name || user?.displayName || user?.username || '';
+  $('#form-user-email').value = user?.email || ''; $('#form-user-role').value = user?.role || 'user'; $('#form-user-password').value = '';
+  $('#form-user-kyc').value = user?.kycStatus || user?.kyc || 'pending';
+}
+
+function wireEvents() {
+  $$('[data-admin-tab]').forEach((link) => link.addEventListener('click', (event) => { event.preventDefault(); const tab = link.dataset.adminTab; $$('.admin-tab').forEach((item) => item.classList.remove('active')); $(`#tab-${tab}`)?.classList.add('active'); $$('.admin-tab').forEach((item) => item.classList.toggle('active', item.id === `tab-${tab}`)); history.replaceState(null, '', `#${tab}`); }));
+  $('[data-open-user]')?.addEventListener('click', () => openUser()); $('[data-close-modal]')?.addEventListener('click', () => $('#user-modal')?.classList.remove('is-open'));
+  $('#user-modal')?.addEventListener('click', (event) => { if (event.target.id === 'user-modal') $('#user-modal').classList.remove('is-open'); });
+  $('#user-search')?.addEventListener('input', renderUsers); $('#user-filter')?.addEventListener('change', renderUsers); $('[data-sidebar-toggle]')?.addEventListener('click', () => $('#sidebar')?.classList.toggle('is-open'));
+  $('#user-form')?.addEventListener('submit', async (event) => { event.preventDefault(); const id = $('#edit-user-id').value || crypto.randomUUID(); const payload = { name: $('#form-user-name').value.trim(), email: $('#form-user-email').value.trim(), role: $('#form-user-role').value.toLowerCase(), kycStatus: $('#form-user-kyc').value.toLowerCase(), status: 'active', uid: id, updatedAt: serverTimestamp() }; await setDoc(doc(db, 'users', id), payload, { merge: true }); await writeAudit($('#edit-user-id').value ? 'Edited user profile' : 'Created user profile', id); $('#user-modal')?.classList.remove('is-open'); await loadFirestoreData(); toast('Firestore saved', 'The user profile was saved to Firestore.'); });
+  document.body.addEventListener('click', async (event) => { const action = event.target.closest('[data-approve], [data-reject]'); if (!action) return; const type = action.dataset.approve || action.dataset.reject; const collectionName = type === 'investment' ? 'investments' : `${type}s`; const id = action.dataset.id; const status = action.dataset.approve ? 'approved' : 'rejected'; await updateDoc(doc(db, collectionName, id), { status, reviewedBy: auth.currentUser?.uid || '', reviewedAt: serverTimestamp() }); await writeAudit(`${status} ${type}`, id); await loadFirestoreData(); toast('Firestore updated', `${type} marked ${status}.`); });
+}
+
+document.addEventListener('DOMContentLoaded', () => { wireEvents(); loadFirestoreData().catch((error) => { console.error('Firestore load failed:', error); renderUsers(); renderPlans(); renderRows(); }); });

@@ -99,4 +99,5 @@ if (location.pathname.endsWith('/admin.html') || location.pathname === '/admin.h
   });
 }
 
+export { auth, db, GOD_ADMIN_UID };
 window.TeslaBrokerAuth = { auth, db, GOD_ADMIN_UID };
