@@ -2,10 +2,12 @@ import { collection, doc, getDoc, getDocs, query, where, updateDoc } from 'https
 import { onAuthStateChanged, updateProfile } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
 import { ref, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js';
 import { auth, db, storage } from './firebase-client.js';
+import { accruedInvestment } from './investment-ledger.js';
 const $ = (s) => document.querySelector(s);
 const money = (v) => `$${Number(v || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const esc = (v) => String(v ?? '').replace(/[&<>'"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 const firstValue = (profile, keys) => keys.map((key) => profile[key]).find((value) => value !== undefined && value !== null && value !== '');
+const recordAmount = (record) => record.type === 'Investment' ? accruedInvestment(record).currentValue : Number(record.amount || 0);
 async function records(name, uid) { try { const snap = await getDocs(query(collection(db, name), where('userId', '==', uid))); return snap.docs.map((d) => ({ id: d.id, ...d.data() })); } catch (error) { console.warn(`Optional ${name} data unavailable:`, error.code || error.message); return []; } }
 async function load(user) {
   let profile = {};
@@ -30,7 +32,7 @@ async function load(user) {
     $('#profile-photo-input').addEventListener('change', async (event) => { const file = event.target.files?.[0]; if (!file) return; if (file.size > 5 * 1024 * 1024) return alert('Please choose an image smaller than 5 MB.'); try { const photoRef = ref(storage, `profilePhotos/${user.uid}`); await uploadBytes(photoRef, file, { contentType: file.type }); const photoURL = await getDownloadURL(photoRef); await updateProfile(user, { photoURL }); await updateDoc(doc(db, 'users', profileDocId), { photoURL, updatedAt: new Date() }); applyAvatar(photoURL); } catch (error) { console.error('Profile photo upload failed:', error); alert('The profile photo could not be uploaded.'); } });
   }
   const tbody = $('#transactions-body'); const all = [...deposits.map((x) => ({...x, type:'Deposit'})), ...withdrawals.map((x) => ({...x, type:'Withdrawal'})), ...investments.map((x) => ({...x, type:'Investment'}))].sort((a,b) => String(b.createdAt?.seconds || '').localeCompare(String(a.createdAt?.seconds || '')));
-  if (tbody) tbody.innerHTML = all.length ? all.map((x) => `<tr><td><strong>${esc(x.type)}</strong></td><td>${esc(x.date || x.createdAt?.toDate?.().toLocaleDateString?.() || '')}</td><td>${esc(x.method || x.plan || x.name || '')}</td><td>${money(x.amount)}</td><td><span class="status">${esc(x.status || 'Recorded')}</span></td></tr>`).join('') : '<tr><td colspan="5" class="empty-cell">No transactions in Firestore.</td></tr>';
+  if (tbody) tbody.innerHTML = all.length ? all.map((x) => `<tr><td><strong>${esc(x.type)}</strong></td><td>${esc(x.date || x.createdAt?.toDate?.().toLocaleDateString?.() || '')}</td><td>${esc(x.method || x.plan || x.name || '')}</td><td>${money(recordAmount(x))}</td><td><span class="status">${esc(x.status || 'Recorded')}</span></td></tr>`).join('') : '<tr><td colspan="5" class="empty-cell">No transactions in Firestore.</td></tr>';
   $('#withdraw-balance')?.replaceChildren(document.createTextNode(`Available balance: ${money(balance)}`));
   const activity = $('#wallet-activity');
   const walletEvents = [...deposits.map((x) => ({ ...x, kind: 'Deposit', icon: '↓' })), ...withdrawals.map((x) => ({ ...x, kind: 'Withdrawal', icon: '↑' }))];
