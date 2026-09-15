@@ -1,5 +1,6 @@
-import { collection, getDocs, query, where, doc, setDoc, updateDoc, deleteDoc, addDoc, serverTimestamp, getDoc, runTransaction } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+import { collection, getDocs, query, where, doc, setDoc, updateDoc, deleteDoc, addDoc, serverTimestamp, getDoc, runTransaction, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 import { auth, db } from './firebase-client.js';
+import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
 import { accruedInvestment } from './investment-ledger.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -86,7 +87,7 @@ function exportAudit() { const blob = new Blob([JSON.stringify(state.audit, null
 function wireEvents() {
   $$('[data-admin-tab]').forEach((link) => link.addEventListener('click', (event) => { event.preventDefault(); const tab = link.dataset.adminTab; activateTab(tab); history.replaceState(null, '', `#${tab}`); })); activateTab(location.hash.slice(1));
   $('[data-open-user]')?.addEventListener('click', () => openUser()); $('[data-close-modal]')?.addEventListener('click', closeModal); $('#user-modal')?.addEventListener('click', (event) => { if (event.target.id === 'user-modal') closeModal(); });
-  $('#user-search')?.addEventListener('input', renderUsers); $('#user-filter')?.addEventListener('change', renderUsers); $('[data-sidebar-toggle]')?.addEventListener('click', () => $('#sidebar')?.classList.toggle('is-open'));
+  $('#user-search')?.addEventListener('input', renderUsers); $('#user-filter')?.addEventListener('change', renderUsers);
   $('#balance-form')?.addEventListener('submit', saveBalance); $('#trade-form')?.addEventListener('submit', saveTrade);
   $('[data-open-trade]')?.addEventListener('click', () => activateTab('trades'));
   $('[data-save-content]')?.addEventListener('click', () => saveContent().catch((error) => toast('Content not saved', error.message || 'Firestore rejected the content update.')));
@@ -141,4 +142,4 @@ function wireEvents() {
 document.addEventListener('DOMContentLoaded', () => {
   const toggle = document.querySelector('[data-sidebar-toggle]'); const sidebar = document.querySelector('#sidebar');
   if (toggle && sidebar) { toggle.setAttribute('aria-expanded', 'false'); toggle.addEventListener('click', () => { const open = sidebar.classList.toggle('is-open'); toggle.setAttribute('aria-expanded', String(open)); document.body.classList.toggle('sidebar-open', open); }); sidebar.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => { sidebar.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); document.body.classList.remove('sidebar-open'); })); }
-  wireEvents(); loadFirestoreData().catch((error) => { console.error('Firestore load failed:', error); renderUsers(); renderPlans(); renderRows(); }); });
+  onAuthStateChanged(auth, (user) => { if (!user) return; wireEvents(); onSnapshot(collection(db, 'investments'), (snapshot) => { state.investments = snapshot.docs.map((item) => ({ id: item.id, ...item.data() })); renderRows(); fillUserSelects(); }, (error) => console.error('Live investment listener failed:', error)); loadFirestoreData().catch((error) => { console.error('Firestore load failed:', error); renderUsers(); renderPlans(); renderRows(); }); }); });
