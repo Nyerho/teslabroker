@@ -112,3 +112,6 @@
 .top-logout:hover{background:var(--app-red);color:#fff}
 @media(max-width:600px){.top-logout{padding:7px 8px;font-size:9px}.top-actions{gap:9px}}
 .admin-app .app-sidebar{overflow-y:auto}
+.tb-video-slot:has(.tb-video-player){padding:0;overflow:hidden;background:#101114;border-color:#25262a}
+.tb-video-player{display:block;width:100%;max-height:520px;aspect-ratio:16/9;object-fit:contain;background:#101114}
+.tb-video-fallback{padding:18px 24px;color:#fff}
