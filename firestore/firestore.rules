@@ -14,7 +14,7 @@ service cloud.firestore {
       allow delete: if isGodAdmin() && adminId != request.auth.uid;
     }
     match /users/{userId} {
-      allow read: if owns(userId) || isActiveAdmin();
+      allow read: if owns(userId) || isActiveAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow create: if owns(userId) || isGodAdmin();
       allow update: if isGodAdmin() || (owns(userId) && request.resource.data.uid == resource.data.uid && request.resource.data.role == resource.data.role && request.resource.data.status == resource.data.status && request.resource.data.kycStatus == resource.data.kycStatus);
       allow delete: if isGodAdmin();

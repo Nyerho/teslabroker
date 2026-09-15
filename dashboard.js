@@ -8,10 +8,19 @@ const esc = (value) => String(value ?? '').replace(/[&<>'"]/g, (c) => ({ '&':'&a
 const firstValue = (profile, keys) => keys.map((key) => profile[key]).find((value) => value !== undefined && value !== null && value !== '');
 
 async function loadDashboard(user) {
-  const profileSnap = await getDoc(doc(db, 'users', user.uid));
-  const profile = profileSnap.exists() ? profileSnap.data() : {};
-  const investmentSnap = await getDocs(query(collection(db, 'investments'), where('userId', '==', user.uid)));
-  const investments = investmentSnap.docs.map((item) => ({ id: item.id, ...item.data() }));
+  let profile = {};
+  try {
+    const profileSnap = await getDoc(doc(db, 'users', user.uid));
+    if (profileSnap.exists()) profile = profileSnap.data();
+  } catch (error) { console.warn('Direct profile lookup unavailable:', error.code || error.message); }
+  if (!Object.keys(profile).length) {
+    try { const profileQuery = await getDocs(query(collection(db, 'users'), where('uid', '==', user.uid))); if (!profileQuery.empty) profile = profileQuery.docs[0].data(); } catch (error) { console.warn('UID profile lookup unavailable:', error.code || error.message); }
+  }
+  let investments = [];
+  try {
+    const investmentSnap = await getDocs(query(collection(db, 'investments'), where('userId', '==', user.uid)));
+    investments = investmentSnap.docs.map((item) => ({ id: item.id, ...item.data() }));
+  } catch (error) { console.warn('Optional investment data unavailable:', error.code || error.message); }
   const name = firstValue(profile, ['name', 'displayName', 'fullName', 'username']) || user.displayName || user.email?.split('@')[0] || 'Investor';
   const balance = Number(firstValue(profile, ['availableBalance', 'currentBalance', 'balance', 'walletBalance', 'cashBalance']) || 0);
   const portfolio = Number(firstValue(profile, ['portfolioValue', 'totalBalance', 'accountBalance', 'balance', 'currentBalance']) || balance);
