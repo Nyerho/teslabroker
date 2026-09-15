@@ -4,9 +4,12 @@
     if (!source) return;
     const video = document.createElement('video');
     video.className = 'tb-video-player';
-    video.controls = true;
+    video.controls = false;
+    video.autoplay = true;
+    video.muted = true;
+    video.loop = true;
     video.playsInline = true;
-    video.preload = 'metadata';
+    video.preload = 'auto';
     video.setAttribute('aria-label', 'TeslaBroker video');
     const sourceNode = document.createElement('source');
     sourceNode.src = source;
@@ -17,5 +20,6 @@
     fallback.textContent = 'Your browser cannot play this video. Please download the MP4 to view it.';
     video.appendChild(fallback);
     slot.replaceChildren(video);
+    video.play().catch(() => { /* muted autoplay is normally allowed; keep the poster frame if blocked */ });
   });
 })();
