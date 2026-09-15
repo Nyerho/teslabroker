@@ -54,3 +54,25 @@
 .tb-video-slot-dashboard { margin:0 0 24px; }
 @media (max-width:720px) { .tb-hero-copy-rotator{min-height:290px}.tb-hero-art{min-height:360px;border-radius:22px}.tb-video-slot{padding:24px 20px} }
 @media (prefers-reduced-motion:reduce) { .tb-hero-copy-slide,.tb-hero-slide{transition:none} }
+
+
+/* Admin console layout correction: keep the content column fluid and every section in one readable flow. */
+.admin-app .app-shell{display:block;min-height:100vh}
+.admin-app .app-main{width:auto;min-width:0;margin-left:256px}
+.admin-app .admin-content{width:100%;max-width:none;min-width:0}
+.admin-app .admin-tab{width:100%;min-width:0;overflow:visible}
+.admin-app .admin-tab.active{display:block}
+.admin-app .admin-tab .dashboard-grid{width:100%;min-width:0;align-items:stretch}
+.admin-app .admin-tab .dash-panel{min-width:0;overflow:hidden}
+.admin-app .admin-tab .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.admin-app .admin-tab form{min-width:0}
+.admin-app .admin-tab input,.admin-app .admin-tab select,.admin-app .admin-tab textarea{min-width:0;max-width:100%}
+.admin-app .admin-toolbar{min-width:0}
+.admin-app .admin-toolbar input{width:min(100%,430px)}
+@media(max-width:900px){
+  .admin-app .app-main{margin-left:0}
+  .admin-app .admin-content{padding-inline:22px}
+}
+@media(max-width:700px){
+  .admin-app .admin-tab .form-grid{grid-template-columns:1fr}
+}

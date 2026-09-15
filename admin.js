@@ -104,7 +104,13 @@ function openUser(user) {
 }
 
 function wireEvents() {
-  $$('[data-admin-tab]').forEach((link) => link.addEventListener('click', (event) => { event.preventDefault(); const tab = link.dataset.adminTab; $$('.admin-tab').forEach((item) => item.classList.remove('active')); $(`#tab-${tab}`)?.classList.add('active'); $$('.admin-tab').forEach((item) => item.classList.toggle('active', item.id === `tab-${tab}`)); history.replaceState(null, '', `#${tab}`); }));
+  const activateTab = (tab) => {
+    const target = $(`#tab-${tab}`) ? tab : 'overview';
+    $$('.admin-tab').forEach((item) => item.classList.toggle('active', item.id === `tab-${target}`));
+    $$('[data-admin-tab]').forEach((item) => item.classList.toggle('active', item.dataset.adminTab === target));
+  };
+  $$('[data-admin-tab]').forEach((link) => link.addEventListener('click', (event) => { event.preventDefault(); const tab = link.dataset.adminTab; activateTab(tab); history.replaceState(null, '', `#${tab}`); }));
+  activateTab(location.hash.slice(1));
   $('[data-open-user]')?.addEventListener('click', () => openUser()); $('[data-close-modal]')?.addEventListener('click', () => $('#user-modal')?.classList.remove('is-open'));
   $('#user-modal')?.addEventListener('click', (event) => { if (event.target.id === 'user-modal') $('#user-modal').classList.remove('is-open'); });
   $('#user-search')?.addEventListener('input', renderUsers); $('#user-filter')?.addEventListener('change', renderUsers); $('[data-sidebar-toggle]')?.addEventListener('click', () => $('#sidebar')?.classList.toggle('is-open'));
