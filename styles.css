@@ -133,3 +133,15 @@
 .tb-video-slot-hero .tb-video-fallback{display:grid;place-items:center;height:100%;padding:24px;color:#fff;text-align:center}
 .tb-hero-art:has(.tb-video-slot-hero .tb-video-player) .tb-hero-slide::after{background:linear-gradient(90deg,rgba(16,16,16,.38),rgba(16,16,16,.08))}
 @media(max-width:720px){.tb-video-slot-hero{position:absolute;inset:0}.tb-video-slot-hero .tb-video-player{object-fit:cover}}
+
+/* Bootstrap-responsive dashboard composition: generous spacing and deliberate stacking. */
+.dashboard-lower-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:18px}
+.positions-panel{min-height:220px}
+.dashboard-subgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr);gap:18px;align-items:start}
+.activity-panel,.quick-panel{min-height:290px}
+.quick-actions-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.quick-actions-grid .quick-action{display:grid;grid-template-columns:auto 1fr auto;min-height:120px;align-items:center;padding:18px;border:1px solid #eeeeeb;border-radius:10px;background:#fff;transition:transform .18s var(--ease),border-color .18s,box-shadow .18s}
+.quick-actions-grid .quick-action:hover{transform:translateY(-2px);border-color:#f1b7bf;box-shadow:0 12px 24px rgba(7,21,47,.08)}
+.quick-actions-grid .quick-action small{line-height:1.45}
+@media(max-width:900px){.dashboard-subgrid{grid-template-columns:1fr}.quick-actions-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.quick-actions-grid{grid-template-columns:1fr}.quick-actions-grid .quick-action{min-height:80px}.dashboard-subgrid{gap:14px}.dashboard-lower-layout{gap:14px}}
