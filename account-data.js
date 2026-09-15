@@ -1,6 +1,7 @@
 import { collection, doc, getDoc, getDocs, query, where, updateDoc } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
-import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
-import { auth, db } from './firebase-client.js';
+import { onAuthStateChanged, updateProfile } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import { ref, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js';
+import { auth, db, storage } from './firebase-client.js';
 const $ = (s) => document.querySelector(s);
 const money = (v) => `$${Number(v || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const esc = (v) => String(v ?? '').replace(/[&<>'"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
@@ -15,6 +16,15 @@ async function load(user) {
   const totalWithdrawals = $('#total-withdrawals'); if (totalWithdrawals) totalWithdrawals.textContent = money(withdrawals.reduce((n, x) => n + Number(x.amount || 0), 0));
   const name = profile.name || profile.displayName || profile.username || profile.email || user.email || '';
   $('#profile-name')?.setAttribute('value', name); $('#profile-email')?.setAttribute('value', profile.email || user.email || ''); $('#profile-phone')?.setAttribute('value', profile.phone || '');
+  const avatars = document.querySelectorAll('.avatar');
+  const applyAvatar = (url) => avatars.forEach((avatar) => { if (url) { avatar.textContent = ''; avatar.style.backgroundImage = `url("${url}")`; avatar.style.backgroundSize = 'cover'; avatar.style.backgroundPosition = 'center'; } });
+  applyAvatar(profile.photoURL || user.photoURL);
+  const panel = $('#profile-name')?.closest('.dash-panel');
+  if (panel && !$('#profile-photo-input')) {
+    const photoRow = document.createElement('div'); photoRow.className = 'profile-photo-upload'; photoRow.innerHTML = '<div class="profile-photo-preview avatar">TE</div><div><strong>Profile photo</strong><small>JPG, PNG, or WEBP up to 5 MB</small><label class="app-button app-button-dark" for="profile-photo-input">Choose photo</label><input id="profile-photo-input" type="file" accept="image/png,image/jpeg,image/webp" hidden></div>'; panel.insertBefore(photoRow, panel.querySelector('.app-button'));
+    applyAvatar(profile.photoURL || user.photoURL);
+    $('#profile-photo-input').addEventListener('change', async (event) => { const file = event.target.files?.[0]; if (!file) return; if (file.size > 5 * 1024 * 1024) return alert('Please choose an image smaller than 5 MB.'); try { const photoRef = ref(storage, `profilePhotos/${user.uid}`); await uploadBytes(photoRef, file, { contentType: file.type }); const photoURL = await getDownloadURL(photoRef); await updateProfile(user, { photoURL }); await updateDoc(doc(db, 'users', user.uid), { photoURL, updatedAt: new Date() }); applyAvatar(photoURL); } catch (error) { console.error('Profile photo upload failed:', error); alert('The profile photo could not be uploaded.'); } });
+  }
   const tbody = $('#transactions-body'); const all = [...deposits.map((x) => ({...x, type:'Deposit'})), ...withdrawals.map((x) => ({...x, type:'Withdrawal'})), ...investments.map((x) => ({...x, type:'Investment'}))].sort((a,b) => String(b.createdAt?.seconds || '').localeCompare(String(a.createdAt?.seconds || '')));
   if (tbody) tbody.innerHTML = all.length ? all.map((x) => `<tr><td><strong>${esc(x.type)}</strong></td><td>${esc(x.date || x.createdAt?.toDate?.().toLocaleDateString?.() || '')}</td><td>${esc(x.method || x.plan || x.name || '')}</td><td>${money(x.amount)}</td><td><span class="status">${esc(x.status || 'Recorded')}</span></td></tr>`).join('') : '<tr><td colspan="5" class="empty-cell">No transactions in Firestore.</td></tr>';
   $('#withdraw-balance')?.replaceChildren(document.createTextNode(`Available balance: ${money(balance)}`));

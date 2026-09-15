@@ -100,3 +100,10 @@
 .admin-app .admin-form-modal .modal-intro{color:var(--app-muted);font-size:12px;line-height:1.6;margin:0 0 22px}
 .admin-app .admin-form-modal form{padding:0;box-shadow:none}
 .admin-app .admin-form-modal textarea{resize:vertical}
+
+.profile-photo-upload{display:flex;align-items:center;gap:14px;padding:14px 0 6px;border-top:1px solid var(--app-line);margin-top:20px}
+.profile-photo-upload .profile-photo-preview{width:52px;height:52px;flex:0 0 52px}
+.profile-photo-upload strong,.profile-photo-upload small{display:block}
+.profile-photo-upload strong{font-size:12px}
+.profile-photo-upload small{font-size:10px;color:var(--app-muted);margin:3px 0 9px}
+.profile-photo-upload .app-button{padding:8px 11px;font-size:10px;cursor:pointer}

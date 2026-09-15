@@ -1,6 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { getStorage } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js";
 
 const firebaseConfig = { apiKey: "AIzaSyAgxhdhb2DXtcfsq6EfTyme8ulavl9bB0I", authDomain: "tsxx-1f467.firebaseapp.com", projectId: "tsxx-1f467", storageBucket: "tsxx-1f467.firebasestorage.app", messagingSenderId: "1060122942563", appId: "1:1060122942563:web:003d111db56333d545ac56", measurementId: "G-6KERNYV6MT" };
 const GOD_ADMIN_UID = "pJHXvt6VTYVFRlAgxAcZugD3QyG2";
@@ -8,6 +9,7 @@ const GOD_ADMIN_EMAIL = "admin@tsx.xyz";
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const storage = getStorage(app);
 
 const formData = (form) => Object.fromEntries(new FormData(form).entries());
 const showMessage = (text, isError = false) => {
@@ -104,5 +106,5 @@ if (location.pathname.endsWith('/admin.html') || location.pathname === '/admin.h
   });
 }
 
-export { auth, db, GOD_ADMIN_UID };
-window.TeslaBrokerAuth = { auth, db, GOD_ADMIN_UID };
+export { auth, db, storage, GOD_ADMIN_UID };
+window.TeslaBrokerAuth = { auth, db, storage, GOD_ADMIN_UID };
