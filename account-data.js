@@ -5,17 +5,18 @@ import { auth, db, storage } from './firebase-client.js';
 const $ = (s) => document.querySelector(s);
 const money = (v) => `$${Number(v || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const esc = (v) => String(v ?? '').replace(/[&<>'"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+const firstValue = (profile, keys) => keys.map((key) => profile[key]).find((value) => value !== undefined && value !== null && value !== '');
 async function records(name, uid) { const snap = await getDocs(query(collection(db, name), where('userId', '==', uid))); return snap.docs.map((d) => ({ id: d.id, ...d.data() })); }
 async function load(user) {
   const profileSnap = await getDoc(doc(db, 'users', user.uid)); const profile = profileSnap.exists() ? profileSnap.data() : {};
   const [deposits, withdrawals, investments] = await Promise.all([records('deposits', user.uid), records('withdrawals', user.uid), records('investments', user.uid)]);
-  const balance = Number(profile.availableBalance ?? profile.balance ?? 0);
+  const balance = Number(firstValue(profile, ['availableBalance', 'currentBalance', 'balance', 'walletBalance', 'cashBalance']) || 0);
   const walletBalance = $('#wallet-balance'); if (walletBalance) walletBalance.textContent = money(balance);
   const available = $('#available-balance'); if (available) available.textContent = money(balance);
   const totalDeposits = $('#total-deposits'); if (totalDeposits) totalDeposits.textContent = money(deposits.reduce((n, x) => n + Number(x.amount || 0), 0));
   const totalWithdrawals = $('#total-withdrawals'); if (totalWithdrawals) totalWithdrawals.textContent = money(withdrawals.reduce((n, x) => n + Number(x.amount || 0), 0));
-  const name = profile.name || profile.displayName || profile.username || profile.email || user.email || '';
-  $('#profile-name')?.setAttribute('value', name); $('#profile-email')?.setAttribute('value', profile.email || user.email || ''); $('#profile-phone')?.setAttribute('value', profile.phone || '');
+  const name = firstValue(profile, ['name', 'displayName', 'fullName', 'username']) || user.displayName || user.email?.split('@')[0] || '';
+  if ($('#profile-name')) $('#profile-name').value = name; if ($('#profile-email')) $('#profile-email').value = profile.email || user.email || ''; if ($('#profile-phone')) $('#profile-phone').value = profile.phone || '';
   const avatars = document.querySelectorAll('.avatar');
   const applyAvatar = (url) => avatars.forEach((avatar) => { if (url) { avatar.textContent = ''; avatar.style.backgroundImage = `url("${url}")`; avatar.style.backgroundSize = 'cover'; avatar.style.backgroundPosition = 'center'; } });
   applyAvatar(profile.photoURL || user.photoURL);
