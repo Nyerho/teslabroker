@@ -145,3 +145,18 @@
 .quick-actions-grid .quick-action small{line-height:1.45}
 @media(max-width:900px){.dashboard-subgrid{grid-template-columns:1fr}.quick-actions-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.quick-actions-grid{grid-template-columns:1fr}.quick-actions-grid .quick-action{min-height:80px}.dashboard-subgrid{gap:14px}.dashboard-lower-layout{gap:14px}}
+
+/* Clear account controls and persistent mobile navigation. */
+.profile-photo-upload{display:flex;align-items:center;gap:16px;padding:16px 0;margin:4px 0 20px;border-top:1px solid var(--app-line);border-bottom:1px solid var(--app-line)}
+.profile-photo-upload>div:last-child{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.profile-photo-upload small{color:var(--app-muted);font-size:10px}
+.profile-photo-upload .app-button{cursor:pointer;border:0}
+.profile-photo-input{display:block;width:100%;max-width:250px;font-size:11px}
+.profile-photo-input::file-selector-button{margin-right:8px;border:1px solid #e5c3c7;border-radius:6px;background:#fff7f7;color:var(--app-red);padding:7px 10px;cursor:pointer}
+.table-action-link{display:inline-block;margin-top:5px;color:var(--app-red);font-size:10px;font-weight:700;text-decoration:none}
+.table-action-link:hover{text-decoration:underline}
+[data-reconcile-deposit]{border:1px solid #e5c3c7;background:#fff7f7;color:var(--app-red);border-radius:5px;padding:7px 9px;font-size:10px;font-weight:700;cursor:pointer}
+[data-reconcile-deposit]:hover{background:var(--app-red);color:#fff}
+@media(max-width:950px){body.sidebar-open{overflow:hidden}.app-sidebar{width:min(290px,88vw);z-index:1050}.app-sidebar.is-open::after{content:'';position:fixed;inset:0 -100vw 0 100%;background:rgba(0,0,0,.35);z-index:-1}.app-topbar{position:relative;z-index:1040}}
+.active-investments-history{margin-bottom:18px}
+.active-investments-history .panel-title .app-button{font-size:10px;padding:8px 11px}

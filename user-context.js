@@ -17,4 +17,14 @@ async function loadProfile(user) {
   document.querySelectorAll('[data-user-email]').forEach((element) => { element.textContent = profile.email || user.email || ''; });
 }
 
-onAuthStateChanged(auth, (user) => { if (!user) window.location.replace('Login.html'); else loadProfile(user).catch((error) => console.error('User context load failed:', error)); });
+function wireMobileSidebar() {
+  const button = document.querySelector('[data-sidebar-toggle]');
+  const sidebar = document.querySelector('#sidebar');
+  if (!button || !sidebar || button.dataset.sidebarWired === 'true') return;
+  button.dataset.sidebarWired = 'true';
+  button.setAttribute('aria-expanded', 'false');
+  button.addEventListener('click', () => { const open = sidebar.classList.toggle('is-open'); button.setAttribute('aria-expanded', String(open)); document.body.classList.toggle('sidebar-open', open); });
+  sidebar.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => { sidebar.classList.remove('is-open'); button.setAttribute('aria-expanded', 'false'); document.body.classList.remove('sidebar-open'); }));
+}
+document.addEventListener('DOMContentLoaded', wireMobileSidebar);
+onAuthStateChanged(auth, (user) => { if (!user) window.location.replace('Login.html'); else { wireMobileSidebar(); loadProfile(user).catch((error) => console.error('User context load failed:', error)); } });
