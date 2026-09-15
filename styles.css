@@ -107,3 +107,8 @@
 .profile-photo-upload strong{font-size:12px}
 .profile-photo-upload small{font-size:10px;color:var(--app-muted);margin:3px 0 9px}
 .profile-photo-upload .app-button{padding:8px 11px;font-size:10px;cursor:pointer}
+
+.top-logout{display:inline-flex;align-items:center;justify-content:center;border:1px solid #e5c3c7;border-radius:6px;padding:8px 11px;color:var(--app-red);background:#fff7f7;text-decoration:none;font-size:10px;font-weight:700;white-space:nowrap}
+.top-logout:hover{background:var(--app-red);color:#fff}
+@media(max-width:600px){.top-logout{padding:7px 8px;font-size:9px}.top-actions{gap:9px}}
+.admin-app .app-sidebar{overflow-y:auto}
