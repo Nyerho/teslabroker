@@ -94,3 +94,9 @@
 .admin-app .profile-detail-list p{font-size:11px;color:var(--app-muted);margin:9px 0}
 .admin-app .profile-detail-list b{color:var(--app-ink)}
 @media(max-width:600px){.admin-app .profile-summary-grid{grid-template-columns:1fr}.admin-app .admin-profile-card{padding:22px}}
+
+.admin-app .admin-form-modal{width:min(620px,100%);max-height:calc(100vh - 40px);overflow:auto}
+.admin-app .admin-form-modal h2{margin-bottom:8px}
+.admin-app .admin-form-modal .modal-intro{color:var(--app-muted);font-size:12px;line-height:1.6;margin:0 0 22px}
+.admin-app .admin-form-modal form{padding:0;box-shadow:none}
+.admin-app .admin-form-modal textarea{resize:vertical}
