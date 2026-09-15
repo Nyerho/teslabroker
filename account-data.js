@@ -21,6 +21,8 @@ async function load(user) {
   const activity = $('#wallet-activity');
   const walletEvents = [...deposits.map((x) => ({ ...x, kind: 'Deposit', icon: '↓' })), ...withdrawals.map((x) => ({ ...x, kind: 'Withdrawal', icon: '↑' }))];
   if (activity) activity.innerHTML = walletEvents.length ? walletEvents.map((x) => `<div class=\"investment-row\"><span class=\"asset-icon asset-red\">${x.icon}</span><div><strong>${esc(x.kind)}</strong><small>${esc(x.method || x.type || x.createdAt?.toDate?.().toLocaleDateString?.() || '')}</small></div><b>${money(x.amount)}</b><span class=\"status\">${esc(x.status || 'Recorded')}</span></div>`).join('') : '<p class=\"empty-cell\">No wallet activity in Firestore.</p>';
-  $('#profile-form')?.addEventListener('submit', async (e) => { e.preventDefault(); await updateDoc(doc(db, 'users', user.uid), { name: $('#profile-name')?.value || '', phone: $('#profile-phone')?.value || '', updatedAt: new Date() }); });
+  const saveProfile = async (e) => { e?.preventDefault(); await updateDoc(doc(db, 'users', user.uid), { name: $('#profile-name')?.value || '', displayName: $('#profile-name')?.value || '', phone: $('#profile-phone')?.value || '', updatedAt: new Date() }); };
+  $('#profile-form')?.addEventListener('submit', saveProfile);
+  $('#profile-name')?.closest('.dash-panel')?.querySelector('.app-button')?.addEventListener('click', saveProfile);
 }
 onAuthStateChanged(auth, (user) => { if (!user) window.location.replace('Login.html'); else load(user).catch((e) => console.error('Firestore account data load failed:', e)); });

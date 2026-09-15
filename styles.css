@@ -76,3 +76,20 @@
 @media(max-width:700px){
   .admin-app .admin-tab .form-grid{grid-template-columns:1fr}
 }
+
+
+/* Admin interaction polish: keep the fixed rail and sticky header above section content. */
+.admin-app .app-sidebar{z-index:50}
+.admin-app .app-topbar{z-index:40}
+.admin-app .admin-tab{scroll-margin-top:110px}
+.admin-app .admin-content{position:relative;z-index:1}
+.admin-app .admin-profile-card{max-height:calc(100vh - 40px);overflow:auto}
+.admin-app .profile-summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.admin-app .profile-summary-grid>div{padding:14px;background:#f8f6f5;border:1px solid var(--app-line);border-radius:8px}
+.admin-app .profile-summary-grid small,.admin-app .profile-summary-grid strong{display:block}
+.admin-app .profile-summary-grid small{font-size:10px;color:var(--app-muted)}
+.admin-app .profile-summary-grid strong{font:600 19px 'Space Grotesk';margin-top:5px}
+.admin-app .profile-detail-list{border-top:1px solid var(--app-line);border-bottom:1px solid var(--app-line);padding:10px 0;margin-bottom:20px}
+.admin-app .profile-detail-list p{font-size:11px;color:var(--app-muted);margin:9px 0}
+.admin-app .profile-detail-list b{color:var(--app-ink)}
+@media(max-width:600px){.admin-app .profile-summary-grid{grid-template-columns:1fr}.admin-app .admin-profile-card{padding:22px}}
