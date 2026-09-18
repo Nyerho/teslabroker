@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, deleteUser } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 import { getStorage } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js";
 
@@ -32,6 +32,7 @@ async function provisionUser(user, profile = {}) {
     phone: profile.phone || '',
     gender: profile.gender || '',
     country: profile.country || '',
+    accountType: profile.accountType || '',
     role: 'user',
     status: 'active',
     kycStatus: 'pending',
@@ -81,12 +82,17 @@ if (registerForm) {
     event.preventDefault();
     const data = formData(registerForm);
     if (data.password !== data.password_confirmation) { showMessage('Passwords do not match.', true); return; }
+    let credential = null;
     try {
-      const credential = await createUserWithEmailAndPassword(auth, data.email.trim(), data.password);
+      credential = await createUserWithEmailAndPassword(auth, data.email.trim(), data.password);
       await updateProfile(credential.user, { displayName: data.username || '' });
-      try { await provisionUser(credential.user, data); } catch (profileError) { console.warn('User profile bootstrap deferred:', profileError.code || profileError.message); }
+      await provisionUser(credential.user, data);
       window.location.replace('dashboard.html');
-    } catch (error) { showMessage(error.message, true); }
+    } catch (error) {
+      try { if (auth.currentUser?.uid === credential?.user?.uid) await deleteUser(credential.user); } catch (rollbackError) { console.warn('Registration rollback failed:', rollbackError.code || rollbackError.message); }
+      const code = error.code || '';
+      showMessage(code.includes('email-already-in-use') ? 'An account with this email already exists.' : error.message || 'Registration failed. Please try again.', true);
+    }
   });
 }
 
