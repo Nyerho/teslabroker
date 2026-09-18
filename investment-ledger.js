@@ -7,17 +7,25 @@ function asDate(value) {
   return Number.isNaN(date.getTime()) ? new Date() : date;
 }
 
+function amount(value, fallback = 0) {
+  const parsed = typeof value === 'string' ? Number(value.trim()) : Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
 export function accruedInvestment(investment, now = new Date()) {
-  const principal = Number(investment.principal ?? investment.amount ?? 0);
-  const currentValue = Number(investment.currentValue ?? principal);
-  const dailyRate = Number(investment.dailyRate ?? ((Number(investment.expectedReturn ?? 0) / 100) / 365));
+  const principal = Math.max(0, amount(investment.principal ?? investment.amount));
+  const storedValue = Math.max(0, amount(investment.currentValue ?? principal, principal));
+  const dailyRate = amount(investment.dailyRate, amount(investment.expectedReturn) / 100 / 365);
   const lastAccruedAt = asDate(investment.lastAccruedAt || investment.startDate || investment.createdAt);
   const elapsedDays = Math.max(0, Math.floor((asDate(now).getTime() - lastAccruedAt.getTime()) / dayMs));
-  const compoundedValue = dailyRate > -1 ? currentValue * Math.pow(1 + dailyRate, elapsedDays) : currentValue;
-  return { principal, currentValue: compoundedValue, accruedProfit: compoundedValue - principal, dailyRate, elapsedDays, lastAccruedAt: asDate(now) };
+  const compoundedValue = Math.max(0, storedValue * Math.pow(Math.max(0, 1 + dailyRate), elapsedDays));
+  const bonus = amount(investment.bonusAmount ?? investment.bonus);
+  return { principal, currentValue: compoundedValue + bonus, accruedProfit: compoundedValue + bonus - principal, dailyRate, bonus, elapsedDays, lastAccruedAt };
 }
 
 export function investmentPatch(investment, now = new Date()) {
   const result = accruedInvestment(investment, now);
-  return { currentValue: result.currentValue, accruedProfit: result.accruedProfit, dailyRate: result.dailyRate, lastAccruedAt: result.lastAccruedAt };
+  return { currentValue: result.currentValue, accruedProfit: result.accruedProfit, dailyRate: result.dailyRate, bonusAmount: result.bonus, lastAccruedAt: result.lastAccruedAt };
 }
+
+export { amount };
