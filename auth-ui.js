@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
     event.preventDefault();
     const original = link.textContent;
     link.textContent = 'Signing out…';
-    try { await signOut(auth); window.location.replace(link.getAttribute('href') || 'Login.html'); }
+    try { await signOut(auth); window.location.replace(link.getAttribute('href') || 'login.html'); }
     catch (error) { link.textContent = original; console.error('Sign out failed:', error); }
   }));
 });

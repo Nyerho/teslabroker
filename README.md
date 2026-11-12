@@ -11,9 +11,9 @@ Create a Pages project from this repository with the following settings:
 - **Build command:** leave blank
 - **Build output directory:** `/` (the repository root)
 
-No Node.js build step is required. Cloudflare Pages automatically reads the root-level [`_redirects`](_redirects) and [`_headers`](_headers) files during deployment.
+No Node.js build step is required. Cloudflare Pages automatically reads the root-level [`_headers`](_headers) file during deployment and provides clean URLs for the HTML pages.
 
-The redirects preserve the clean URLs previously provided by Vercel, including `/login` and `/register`, and add clean aliases for the other HTML pages. The root URL is served by `index.html` automatically.
+Cloudflare Pages clean URLs serve `/dashboard`, `/login`, `/register`, and the other page paths directly from their corresponding `.html` files. The root URL is served by `index.html` automatically. There are no custom HTML rewrites because rewriting a clean URL back to `.html` creates a redirect loop on Pages.
 
 ## Firebase configuration
 
@@ -33,8 +33,8 @@ Then verify the root page and clean aliases:
 
 ```sh
 curl -I http://127.0.0.1:4173/
-curl -I http://127.0.0.1:4173/login
-curl -I http://127.0.0.1:4173/register
+curl -I http://127.0.0.1:4173/login.html
+curl -I http://127.0.0.1:4173/register.html
 ```
 
-Python’s simple server does not process `_redirects`; use a Cloudflare Pages preview/deployment to verify the rewrite behavior itself.
+Python’s simple server does not provide Cloudflare Pages clean-URL behavior; verify clean URLs in a Cloudflare Pages preview/deployment.

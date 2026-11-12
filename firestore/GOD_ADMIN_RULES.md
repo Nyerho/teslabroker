@@ -32,4 +32,4 @@ Keep Firebase Admin service-account credentials server-side only. Use MFA for th
 
 ## Deployment note
 
-Deploy `firestore/firestore.rules` before using the client-side one-time bootstrap in `firebase-client.js`. The supplied account can then sign in through `Login.html`; the bootstrap creates/merges the God Admin document and its corresponding `users/{uid}` profile.
+Deploy `firestore/firestore.rules` before using the client-side one-time bootstrap in `firebase-client.js`. The supplied account can then sign in through `login.html`; the bootstrap creates/merges the God Admin document and its corresponding `users/{uid}` profile.

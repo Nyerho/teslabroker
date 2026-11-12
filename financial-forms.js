@@ -7,7 +7,7 @@ const $ = (selector) => document.querySelector(selector);
 const notice = (text, error = false) => { let node = $('#financial-form-message'); if (!node) { node = document.createElement('p'); node.id = 'financial-form-message'; document.querySelector('form')?.prepend(node); } node.textContent = text; node.style.color = error ? '#b3132b' : '#198a56'; };
 
 onAuthStateChanged(auth, async (user) => {
-  if (!user) { window.location.replace('Login.html'); return; }
+  if (!user) { window.location.replace('login.html'); return; }
   const requestedInvestmentId = new URLSearchParams(window.location.search).get('investmentId') || '';
   const investmentSelect = $('#withdrawal-investment');
   if (investmentSelect) { try { const snapshot = await getDocs(query(collection(db, 'investments'), where('userId', '==', user.uid))); investmentSelect.innerHTML = snapshot.docs.map((item) => { const value = item.data(); return `<option value="${item.id}" ${item.id === requestedInvestmentId ? 'selected' : ''}>${value.plan || value.name || value.type || 'Investment'} · ${value.status || 'pending'}</option>`; }).join('') || '<option value="">No investment accounts</option>'; } catch (error) { console.warn('Investment choices unavailable:', error.code || error.message); } }

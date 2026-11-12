@@ -15,7 +15,7 @@ jobs:
       - name: Validate required entry points
         run: |
           test -s index.html
-          test -s Login.html
+          test -s login.html
           test -s register.html
           test -s dashboard.html
           test -s admin.html
@@ -29,4 +29,4 @@ jobs:
           node --check tb-hero.js
       - name: Reject dead auth destinations
         run: |
-          ! grep -R -nE 'action="https://teslabroker.com/(login|register)"|https://teslabroker.com/(login|register)' Login.html register.html
+          ! grep -R -nE 'action="https://teslabroker.com/(login|register)"|https://teslabroker.com/(login|register)' login.html register.html

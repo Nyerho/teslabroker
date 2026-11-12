@@ -44,4 +44,4 @@ async function load(user) {
   $('#profile-form')?.addEventListener('submit', saveProfile);
   $('#profile-name')?.closest('.dash-panel')?.querySelector('.app-button')?.addEventListener('click', saveProfile);
 }
-onAuthStateChanged(auth, (user) => { if (!user) window.location.replace('Login.html'); else load(user).catch((e) => console.error('Firestore account data load failed:', e)); });
+onAuthStateChanged(auth, (user) => { if (!user) window.location.replace('login.html'); else load(user).catch((e) => console.error('Firestore account data load failed:', e)); });

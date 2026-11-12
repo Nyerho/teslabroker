@@ -98,16 +98,16 @@ if (registerForm) {
 
 if (location.pathname.endsWith('/admin.html') || location.pathname === '/admin.html') {
   onAuthStateChanged(auth, async (user) => {
-    if (!user) { window.location.replace('Login.html'); return; }
+    if (!user) { window.location.replace('login.html'); return; }
     try {
       const adminSnapshot = await getDoc(doc(db, 'admins', user.uid));
       const admin = adminSnapshot.exists() ? adminSnapshot.data() : null;
       const allowed = admin?.active === true && (admin.uid === user.uid || adminSnapshot.id === user.uid);
-      if (!allowed) window.location.replace('Login.html');
+      if (!allowed) window.location.replace('login.html');
       else document.querySelectorAll('[data-admin-identity]').forEach((element) => { element.textContent = admin.displayName || `${admin.firstName || ''} ${admin.lastName || ''}`.trim() || admin.email || user.email; });
     } catch (error) {
       console.error('Admin Firestore identity check failed:', error);
-      window.location.replace('Login.html');
+      window.location.replace('login.html');
     }
   });
 }

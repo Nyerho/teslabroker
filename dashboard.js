@@ -45,4 +45,4 @@ async function loadDashboard(user) {
   const activity = $('#recent-activity'); if (activity) activity.innerHTML = events.length ? events.slice(0, 6).map((item) => `<div class="investment-row"><span class="asset-icon asset-red">${item.icon}</span><div><strong>${esc(item.kind)}</strong><small>${esc(item.detail)}</small></div><b>${money(item.amount || item.currentValue || 0)}</b><span class="status ${status(item) === 'pending' ? 'status-pending' : 'status-live'}">${esc(item.status || 'Recorded')}</span></div>`).join('') : '<p class="empty-cell">No recent account activity.</p>';
 }
 
-document.addEventListener('DOMContentLoaded', () => { onAuthStateChanged(auth, (user) => { if (!user) { window.location.replace('Login.html'); return; } loadDashboard(user).catch((error) => console.error('Dashboard Firestore load failed:', error)); }); });
+document.addEventListener('DOMContentLoaded', () => { onAuthStateChanged(auth, (user) => { if (!user) { window.location.replace('login.html'); return; } loadDashboard(user).catch((error) => console.error('Dashboard Firestore load failed:', error)); }); });

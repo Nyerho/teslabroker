@@ -27,4 +27,4 @@ function wireMobileSidebar() {
   sidebar.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => { sidebar.classList.remove('is-open'); button.setAttribute('aria-expanded', 'false'); document.body.classList.remove('sidebar-open'); }));
 }
 document.addEventListener('DOMContentLoaded', wireMobileSidebar);
-onAuthStateChanged(auth, (user) => { if (!user) window.location.replace('Login.html'); else { wireMobileSidebar(); loadProfile(user).catch((error) => console.error('User context load failed:', error)); } });
+onAuthStateChanged(auth, (user) => { if (!user) window.location.replace('login.html'); else { wireMobileSidebar(); loadProfile(user).catch((error) => console.error('User context load failed:', error)); } });
